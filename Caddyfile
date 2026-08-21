@@ -1,0 +1,26 @@
+{$SITE_ADDR:localhost} {
+    encode gzip zstd
+
+    # Security Headers
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options SAMEORIGIN
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+
+    # Static Assets Caching
+    @static {
+        path /css/* /js/* /icons/* /uploads/* /app-icon.png /manifest.json /sw.js
+    }
+    header @static Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+
+    # Reverse Proxy to Node.js App
+    reverse_proxy app:3000 {
+        header_up Host {host}
+        header_up X-Real-IP {remote}
+        header_up X-Forwarded-For {remote}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
+

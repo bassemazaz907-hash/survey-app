@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#060813" />
+  <link rel="icon" href="/app-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>لوحة التحكم والإدارة ⚡ ELDGAGA APP Admin</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body class="page-admin">
+  <div class="bg-logo" id="bgLogo"></div>
+
+  <!-- ===== تسجيل الدخول ===== -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card card" style="max-width: 420px; text-align: center; padding: 36px 28px;">
+      <div class="brand-icon" id="loginBrandIcon" style="font-size: 46px; margin-bottom: 12px;">⚡</div>
+      <h1 id="loginTitle" style="font-size: 1.6em; font-weight: 900; margin-bottom: 6px; color: var(--color-primary);">لوحة التحكم والإدارة</h1>
+      <p class="subtitle" style="color: var(--color-text-muted); margin-bottom: 24px;">أدخل كلمة المرور للمتابعة</p>
+      
+      <form id="loginForm">
+        <div class="field" style="text-align: start; margin-bottom: 20px;">
+          <label for="passwordInput">كلمة المرور</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="passwordInput" placeholder="••••••••" required style="width: 100%; padding-inline-end: 45px;" />
+            <button type="button" id="togglePasswordBtn" style="position: absolute; inset-inline-end: 12px; background: transparent; border: none; font-size: 18px; cursor: pointer; color: var(--color-text-muted);" title="إظهار / إخفاء">👁️</button>
+          </div>
+        </div>
+        <p class="login-error" id="loginError" style="display:none; color: var(--color-danger); font-weight: 700; margin-bottom: 14px;"></p>
+        <button type="submit" class="btn btn-block btn-lg" id="loginBtn" style="font-size: 1.05em; padding: 14px;">دخول لوحة التحكم ✨</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== الهيكل العام للوحة الإدارة ===== -->
+  <div class="app-shell" id="appShell" style="display:none">
+    <aside class="sidebar">
+      <a class="brand" href="/" target="_blank" title="فتح واجهة الفحص">
+        <span class="brand-icon" id="sideBrandIcon">⚡</span>
+        <span class="brand-title" id="sideTitle">ELDGAGA APP</span>
+      </a>
+      <nav>
+        <button class="nav-item active" data-tab="overview">
+          <span class="nav-icon">📊</span><span>نظرة عامة والتقارير</span>
+        </button>
+        <button class="nav-item" data-tab="sections">
+          <span class="nav-icon">📋</span><span>الأقسام والعناصر</span>
+        </button>
+        <button class="nav-item" data-tab="shifts">
+          <span class="nav-icon">⏱️</span><span>إدارة الورديات</span>
+        </button>
+        <button class="nav-item" data-tab="penalties">
+          <span class="nav-icon">⚠️</span><span>أنواع الجزاءات</span>
+        </button>
+        <button class="nav-item" data-tab="theme">
+          <span class="nav-icon">🎨</span><span>المظهر والألوان</span>
+        </button>
+        <button class="nav-item" data-tab="logos">
+          <span class="nav-icon">🖼️</span><span>اللوجوهات والشعارات</span>
+        </button>
+        <button class="nav-item" data-tab="labels">
+          <span class="nav-icon">🏷️</span><span>المسميات والنصوص</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon">⚙️</span><span>الإعدادات والأمان</span>
+        </button>
+        <a href="/reports.html" class="nav-item" style="color:var(--color-primary)">
+          <span class="nav-icon">📈</span><span>شاشة التحليلات ↗</span>
+        </a>
+        <a href="/" target="_blank" class="nav-item">
+          <span class="nav-icon">📝</span><span>واجهة الفحص المباشر ↗</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-block" data-mode-toggle title="تغيير الوضع">☀️ الوضع النهاري / الليلي</button>
+        <button class="btn btn-danger btn-block" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <main class="main" style="max-width: 1100px;">
+      
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <section id="tab-overview" class="admin-view active">
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:24px;">
+          <div>
+            <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);">لوحة المتابعة الشاملة 📊</h1>
+            <p class="subtitle" style="color: var(--color-text-muted);">مؤشرات الأداء اللحظية وآخر تقارير الفحص المسجلة</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="/" target="_blank" class="btn btn-secondary btn-sm">تسجيل تقرير فحص 📝</a>
+            <button class="btn btn-ghost btn-sm" id="overviewExportCsvBtn">تصدير إكسيل 📥</button>
+          </div>
+        </div>
+
+        <!-- KPIs Row -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 24px;" id="overviewKpiGrid">
+          <!-- Dynamically Injected KPIs -->
+        </div>
+
+        <!-- Recent Reports Card -->
+        <div class="card">
+          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <span><span class="title-icon">📋</span>آخر تقارير الفحص المسجلة</span>
+            <span class="badge badge-primary" id="recentReportsCountBadge">0 تقرير</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="neon-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>التاريخ</th>
+                  <th>الوردية</th>
+                  <th>البنود</th>
+                  <th>الجزاءات</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="overviewRecentReportsTableBody">
+                <!-- Dynamically Injected -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SECTIONS & ITEMS ==================== -->
+      <section id="tab-sections" class="admin-view" style="display:none;">
+        <div class="page-header" style="margin-bottom:24px;">
+          <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);">إدارة الأقسام وعناصر الفحص 📋</h1>
+          <p class="subtitle" style="color: var(--color-text-muted);">إضافة وتعديل وحذف أقسام الفحص وبنود ومعايير التقييم</p>
+        </div>
+
+        <!-- Add Section Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title"><span><span class="title-icon">➕</span>إضافة قسم جديد</span></div>
+          <form id="addSectionForm" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="field" style="flex:2; min-width:220px; margin-bottom:0;">
+              <label for="newSectionName">اسم القسم (مثال: النظافة والتعقيم)</label>
+              <input type="text" id="newSectionName" required placeholder="اكتب اسم القسم..." />
+            </div>
+            <div class="field" style="flex:1; max-width:140px; margin-bottom:0;">
+              <label for="newSectionOrder">الترتيب</label>
+              <input type="number" id="newSectionOrder" value="0" min="0" />
+            </div>
+            <button type="submit" class="btn btn-success" style="height:48px;">+ إضافة القسم</button>
+          </form>
+        </div>
+
+        <!-- Sections Deck -->
+        <div id="adminSectionsDeck">
+          <!-- Injected dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SHIFTS ==================== -->
+      <section id="tab-shifts" class="admin-view" style="display:none;">
+        <div class="page-header" style="margin-bottom:24px;">
+          <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);">إدارة الورديات ⏱️</h1>
+          <p class="subtitle" style="color: var(--color-text-muted);">تحديد ورديات العمل في المنشأة (صباحية، مسائية، ليلية)</p>
+        </div>
+
+        <!-- Add Shift Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title"><span><span class="title-icon">➕</span>إضافة وردية جديدة</span></div>
+          <form id="addShiftForm" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="field" style="flex:2; min-width:220px; margin-bottom:0;">
+              <label for="newShiftName">اسم الوردية (مثال: الوردية الأولى - صباحي)</label>
+              <input type="text" id="newShiftName" required placeholder="اكتب اسم الوردية..." />
+            </div>
+            <div class="field" style="flex:1; max-width:140px; margin-bottom:0;">
+              <label for="newShiftOrder">الترتيب</label>
+              <input type="number" id="newShiftOrder" value="0" min="0" />
+            </div>
+            <button type="submit" class="btn btn-success" style="height:48px;">+ إضافة الوردية</button>
+          </form>
+        </div>
+
+        <!-- Shifts List Card -->
+        <div class="card">
+          <div class="card-title"><span><span class="title-icon">⏱️</span>الورديات الحالية</span></div>
+          <div class="table-responsive">
+            <table class="neon-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>اسم الوردية</th>
+                  <th>الترتيب</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="shiftsTableBody">
+                <!-- Dynamically Injected -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PENALTY TYPES ==================== -->
+      <section id="tab-penalties" class="admin-view" style="display:none;">
+        <div class="page-header" style="margin-bottom:24px;">
+          <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);">أنواع الجزاءات والمخالفات ⚠️</h1>
+          <p class="subtitle" style="color: var(--color-text-muted);">تعريف وتخصيص لائحة الجزاءات وقيم مبالغها الافتراضية</p>
+        </div>
+
+        <!-- Add Penalty Type Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title"><span><span class="title-icon">➕</span>إضافة نوع جزاء جديد</span></div>
+          <form id="addPenaltyTypeForm" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="field" style="flex:2; min-width:200px; margin-bottom:0;">
+              <label for="newPenaltyName">اسم الجزاء / المخالفة</label>
+              <input type="text" id="newPenaltyName" required placeholder="مثال: تأخير استلام أو عدم ارتداء زي..." />
+            </div>
+            <div class="field" style="flex:1; min-width:140px; margin-bottom:0;">
+              <label for="newPenaltyAmount">المبلغ الافتراضي (ج.م)</label>
+              <input type="number" step="0.5" id="newPenaltyAmount" value="50.00" required />
+            </div>
+            <div class="field" style="max-width:120px; margin-bottom:0;">
+              <label for="newPenaltyOrder">الترتيب</label>
+              <input type="number" id="newPenaltyOrder" value="0" min="0" />
+            </div>
+            <button type="submit" class="btn btn-success" style="height:48px;">+ إضافة الجزاء</button>
+          </form>
+        </div>
+
+        <!-- Penalty Types List Card -->
+        <div class="card">
+          <div class="card-title"><span><span class="title-icon">⚠️</span>لائحة الجزاءات المعرفة</span></div>
+          <div class="table-responsive">
+            <table class="neon-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>نوع الجزاء</th>
+                  <th>المبلغ الافتراضي</th>
+                  <th>الترتيب</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="penaltyTypesTableBody">
+                <!-- Dynamically Injected -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: THEME & COLORS ==================== -->
+      <section id="tab-theme" class="admin-view" style="display:none;">
+        <div class="page-header" style="margin-bottom:24px;">
+          <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);">تخصيص المظهر ونظام الألوان النيون 🎨</h1>
+          <p class="subtitle" style="color: var(--color-text-muted);">تحكم دقيق وفوري في درجات الألوان، التوهجات والتأثيرات الزجاجية</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span><span class="title-icon">🎨</span>لوحة الألوان التفاعلية</span></div>
+          <div id="themePickersGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
+            <!-- Injected dynamically -->
+          </div>
+          <div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-success" id="saveThemeBtn">حفظ نظام الألوان 💾</button>
+            <button type="button" class="btn btn-ghost" id="resetThemeBtn">استعادة ألوان النيون الافتراضية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: LOGOS ==================== -->
+      <section id="tab-logos" class="admin-view" style="display:none;">
+        <div class="page-header" style="margin-bottom:24px;">
+          <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);">إدارة اللوجوهات والشعارات 🖼️</h1>
+          <p class="subtitle" style="color: var(--color-text-muted);">رفع الشعار الرئيسي، العلامة المائية في الخلفية، وأيقونة التطبيق</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px;" id="logosContainer">
+          <!-- Dynamically Injected Logo Cards -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: LABELS ==================== -->
+      <section id="tab-labels" class="admin-view" style="display:none;">
+        <div class="page-header" style="margin-bottom:24px;">
+          <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);">تخصيص المسميات والنصوص 🏷️</h1>
+          <p class="subtitle" style="color: var(--color-text-muted);">تعديل مسميات الأزرار والترويسات وعناوين الحقول عبر كامل التطبيق</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span><span class="title-icon">📝</span>محرر المسميات</span></div>
+          <div id="labelsEditorGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+            <!-- Injected dynamically -->
+          </div>
+          <div style="display:flex; gap:12px; margin-top:20px;">
+            <button type="button" class="btn btn-success" id="saveLabelsBtn">حفظ المسميات 💾</button>
+            <button type="button" class="btn btn-ghost" id="resetLabelsBtn">استعادة المسميات الافتراضية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 8: SETTINGS & SECURITY ==================== -->
+      <section id="tab-settings" class="admin-view" style="display:none;">
+        <div class="page-header" style="margin-bottom:24px;">
+          <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);">الإعدادات والأمان ⚙️</h1>
+          <p class="subtitle" style="color: var(--color-text-muted);">إعدادات عنوان التطبيق وتغيير كلمة مرور الإدارة</p>
+        </div>
+
+        <!-- App Title -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title"><span><span class="title-icon">🏷️</span>اسم وعنوان التطبيق</span></div>
+          <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+            <div class="field" style="flex:1; min-width:240px; margin-bottom:0;">
+              <label for="projectTitleInput">عنوان التطبيق الرئيسي</label>
+              <input type="text" id="projectTitleInput" placeholder="ELDGAGA APP" />
+            </div>
+            <button type="button" class="btn" id="saveTitleBtn" style="height:48px;">حفظ العنوان</button>
+          </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="card">
+          <div class="card-title"><span><span class="title-icon">🔒</span>تغيير كلمة مرور الإدارة</span></div>
+          <form id="changePasswordForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="currentPassInput">كلمة المرور الحالية</label>
+              <input type="password" id="currentPassInput" required />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="newPassInput">كلمة المرور الجديدة</label>
+              <input type="password" id="newPassInput" required minlength="4" />
+            </div>
+            <button type="submit" class="btn btn-secondary" style="height:48px;">تحديث كلمة المرور 🔑</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="js/pwa.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
+

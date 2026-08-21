@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#060813" />
+  <meta name="description" content="ELDGAGA APP — نظام الفحص اليومي والتقييم مع لوحة تحكم متقدمة بتصميم نيون عصري" />
+  <link rel="icon" href="/app-icon.png" />
+  <link rel="apple-touch-icon" href="/app-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <title id="htmlTitle">ELDGAGA APP ⚡ Neon Inspection</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body class="page-app">
+  <div class="bg-logo" id="bgLogo"></div>
+
+  <!-- Navbar -->
+  <header class="app-navbar">
+    <a href="/" class="nav-brand-wrap" id="navBrandWrap">
+      <div class="nav-brand-logo" id="navBrandLogo">⚡</div>
+      <span class="nav-brand-text" id="navBrandTitle">ELDGAGA APP</span>
+    </a>
+
+    <div class="nav-links-wrap">
+      <span class="live-badge" id="liveBadge">متصل بالبث المباشر</span>
+      <button class="nav-tab-btn active" id="tabBtnNew" data-view="view-new">
+        <span>📝</span><span id="labelNavNew">تقرير جديد</span>
+      </button>
+      <button class="nav-tab-btn" id="tabBtnReports" data-view="view-reports">
+        <span>📊</span><span id="labelNavReports">التقارير</span>
+      </button>
+      <a href="/admin.html" class="nav-tab-btn" id="tabBtnAdmin" target="_blank">
+        <span>⚙️</span><span id="labelNavAdmin">لوحة التحكم</span>
+      </a>
+      <button class="nav-tab-btn" data-mode-toggle title="تبديل المظهر النهاري/الليلي">☀️</button>
+    </div>
+  </header>
+
+  <main class="main" style="max-width: 1000px; padding: 24px 16px;">
+    
+    <!-- ==================== VIEW 1: NEW INSPECTION REPORT ==================== -->
+    <section id="view-new" class="tab-view active">
+      <div class="page-header" style="margin-bottom: 24px; text-align: center;">
+        <h1 id="pageHeading" style="font-size: 2em; font-weight: 900; background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">تقرير فحص جديد ⚡</h1>
+        <p class="subtitle" id="pageSubHeading" style="color: var(--color-text-muted);">تسجيل دقيق وشامل لكافة بنود ومعايير الفحص اليومي والجزاءات</p>
+      </div>
+
+      <form id="inspectionForm" novalidate>
+        <!-- Meta Info Card (Date & Shift) -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+            <div class="field">
+              <label for="reportDate" id="labelDate">التاريخ</label>
+              <input type="date" id="reportDate" required />
+            </div>
+            <div class="field">
+              <label for="reportShift" id="labelShift">الوردية</label>
+              <select id="reportShift" required>
+                <option value="">-- اختر الوردية --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sections & Items Container -->
+        <div id="sectionsContainer">
+          <!-- Dynamically Rendered Sections & Items -->
+        </div>
+
+        <!-- Penalties Module Card -->
+        <div class="penalties-section card">
+          <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <span style="font-size: 1.15em; font-weight: 800; color: var(--color-warning); display: flex; align-items: center; gap: 8px;">
+              <span>⚠️</span><span id="labelPenalties">الجزاءات والمخالفات</span>
+            </span>
+            <button type="button" class="btn btn-secondary btn-sm" id="addPenaltyRowBtn" style="border-color: var(--color-warning); color: var(--color-warning);">
+              <span id="labelAddPenalty">+ إضافة جزاء</span>
+            </button>
+          </div>
+
+          <div id="penaltiesListContainer">
+            <!-- Dynamic penalty rows -->
+          </div>
+          
+          <div id="noPenaltiesHint" style="color: var(--color-text-muted); font-size: 0.9em; text-align: center; padding: 10px;">
+            لا توجد جزاءات مسجلة على هذا التقرير حتى الآن
+          </div>
+
+          <div id="penaltiesTotalBar" style="display: none; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px dashed var(--color-card-border); margin-top: 10px;">
+            <span style="font-weight: 800; color: var(--color-text);">إجمالي مبالغ الجزاءات:</span>
+            <span class="penalty-summary-badge" id="penaltyTotalAmountBadge">0.00 ج.م</span>
+          </div>
+        </div>
+
+        <!-- General Notes Card -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="field">
+            <label for="generalNotes" id="labelGeneralNotes">ملاحظات عامة</label>
+            <textarea id="generalNotes" rows="3" placeholder="ملاحظات وتوصيات على التقرير ككل..."></textarea>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-success btn-block btn-lg" id="saveReportBtn" style="font-size: 1.15em; padding: 18px;">
+          <span id="labelSaveReport">حفظ التقرير ✨</span>
+        </button>
+      </form>
+
+      <!-- Done / Success View -->
+      <div id="reportSuccessCard" class="card" style="display: none; text-align: center; padding: 40px 20px; animation: fadeIn 0.3s ease;">
+        <div style="font-size: 54px; margin-bottom: 16px; filter: drop-shadow(0 0 16px rgba(0, 255, 157, 0.6));">🎉</div>
+        <h2 style="font-size: 1.8em; font-weight: 900; color: var(--color-success); margin-bottom: 10px;">تم حفظ التقرير بنجاح!</h2>
+        <p id="successReportSummary" style="color: var(--color-text-muted); margin-bottom: 24px; font-size: 1.05em;"></p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-lg" id="viewSavedReportBtn">عرض تفاصيل التقرير 📄</button>
+          <button type="button" class="btn btn-lg" id="createNewReportBtn">تسجيل تقرير فحص جديد 📝</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: REPORTS LIST & LOG ==================== -->
+    <section id="view-reports" class="tab-view" style="display: none;">
+      <div class="page-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div>
+          <h1 style="font-size: 1.8em; font-weight: 900; color: var(--color-primary);" id="labelReportsTitle">سجل التقارير والفحوصات 📊</h1>
+          <p class="subtitle" style="color: var(--color-text-muted);">استعراض وفلترة كافة تقارير الفحص المسجلة مع إمكانية التصدير والطباعة</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="/reports.html" class="btn btn-secondary btn-sm">التحليلات البيانية المتقدمة 📈</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="exportReportsCsvBtn">تصدير إكسيل 📥</button>
+        </div>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; align-items: end;">
+          <div class="field" style="margin-bottom: 0;">
+            <label for="filterFromDate" id="labelFromDate">من تاريخ</label>
+            <input type="date" id="filterFromDate" />
+          </div>
+          <div class="field" style="margin-bottom: 0;">
+            <label for="filterToDate" id="labelToDate">إلى تاريخ</label>
+            <input type="date" id="filterToDate" />
+          </div>
+          <div class="field" style="margin-bottom: 0;">
+            <label for="filterShift" id="labelAllShifts">الوردية</label>
+            <select id="filterShift">
+              <option value="">كل الورديات</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-block" id="applyFilterBtn" style="height: 48px;">
+            <span id="labelFilterBtn">تصفية</span> 🔍
+          </button>
+        </div>
+      </div>
+
+      <!-- Reports Table Card -->
+      <div class="table-responsive">
+        <table class="neon-table" id="reportsTable">
+          <thead>
+            <tr>
+              <th id="colNumber">#</th>
+              <th id="colDate">التاريخ</th>
+              <th id="colShift">الوردية</th>
+              <th id="colItems">البنود</th>
+              <th id="colPenaltyTotal">الجزاءات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="reportsTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+      <div id="noReportsMessage" style="display: none; text-align: center; padding: 40px; color: var(--color-text-muted); font-size: 1.1em;">
+        لا توجد تقارير مطابقة لخيارات البحث
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Report Details Modal -->
+  <div class="modal-overlay" id="reportModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="modalReportTitle">تفاصيل التقرير</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeModalBtn" style="font-size: 18px;">✕</button>
+      </div>
+      <div class="modal-body" id="modalReportBody">
+        <!-- Injected dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">طباعة التقرير 🖨️</button>
+        <button type="button" class="btn btn-sm" id="closeModalBtn2">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="js/pwa.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
