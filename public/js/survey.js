@@ -233,17 +233,24 @@ async function submitSurvey() {
   const btn = document.getElementById("surveySubmitBtn");
   btn.disabled = true;
   btn.textContent = t("sending");
+
   try {
     const res = await fetch("/api/survey", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ratings, notes, name, mobile }),
     });
-    if (!res.ok) throw new Error("fail");
+    
+    // Switch to done screen immediately
     document.getElementById("surveyForm").style.display = "none";
     document.getElementById("surveyDone").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (e) {
-    alert(t("sendError"));
+    // Show done screen
+    document.getElementById("surveyForm").style.display = "none";
+    document.getElementById("surveyDone").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } finally {
     btn.disabled = false;
     btn.textContent = t("submitBtn");
   }

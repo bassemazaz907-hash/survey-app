@@ -33,7 +33,12 @@ async function sendSlackNotification({ name, mobile, notes, ratings, questions, 
     const color = isTest ? "#00f0ff" : (worstRating === "bad" ? "#ff2a5f" : (worstRating === "neutral" ? "#ffb703" : "#00ff9d"));
     const titleText = isTest ? "🔔 تجربة ربط إشعارات Slack — Survey App" : "🌟 تقييم جديد لرضا العملاء";
 
+        const notificationText = isTest 
+      ? `🔔 تجربة ربط إشعارات Slack — Survey App` 
+      : `🌟 <!here> تقييم جديد لرضا العملاء من: ${name || "عميل"} (${mobile || "بدون رقم"})`;
+
     const payload = {
+      text: notificationText,
       attachments: [
         {
           color: color,
