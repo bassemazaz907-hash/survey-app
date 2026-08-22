@@ -442,6 +442,7 @@ app.post("/api/survey", handle(async (req, res) => {
     return res.status(400).json({ error: "اختر تقييماً في سؤال واحد على الأقل" });
   }
 
+  // 1. Try DB first if available
   const db = await getDb();
   if (db) {
     try {
@@ -458,22 +459,23 @@ app.post("/api/survey", handle(async (req, res) => {
         }
         return responseId;
       });
-      return // إرسال إشعار فوري لـ Slack في الخلفية
-    sendSlackNotification({
-      name: typeof name === "string" ? name.trim() : null,
-      mobile: typeof mobile === "string" ? mobile.trim() : null,
-      notes: typeof notes === "string" ? notes.trim() : null,
-      ratings: clean,
-      questions
-    }).catch(() => {});
 
-    res.json({ id });
+      // Send Slack Notification asynchronously in background
+      sendSlackNotification({
+        name: typeof name === "string" ? name.trim() : null,
+        mobile: typeof mobile === "string" ? mobile.trim() : null,
+        notes: typeof notes === "string" ? notes.trim() : null,
+        ratings: clean,
+        questions
+      }).catch(() => {});
+
+      return res.json({ id });
     } catch (e) {
       console.warn("[DB Survey Submit Error, falling back to local file]:", e.message);
     }
   }
 
-  // Local fallback
+  // 2. Local fallback
   const { saveLocalResponse } = await import("./db.js");
   const localId = await saveLocalResponse({
     customerName: typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : null,
@@ -481,7 +483,8 @@ app.post("/api/survey", handle(async (req, res) => {
     notes: typeof notes === "string" && notes.trim() ? notes.trim().slice(0, 2000) : null,
     ratings: clean,
   });
-  // إرسال إشعار فوري لـ Slack في الخلفية
+
+  // Send Slack Notification asynchronously in background
   sendSlackNotification({
     name: typeof name === "string" ? name.trim() : null,
     mobile: typeof mobile === "string" ? mobile.trim() : null,
@@ -490,7 +493,7 @@ app.post("/api/survey", handle(async (req, res) => {
     questions
   }).catch(() => {});
 
-  res.json({ id: localId });
+  return res.json({ id: localId });
 }));
 
 // ==================== رمز QR للاستبيان (Cached in RAM) ====================
