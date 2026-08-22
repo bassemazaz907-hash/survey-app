@@ -20,20 +20,19 @@ const THEME_LIGHT = {
   "--color-primary": "#0284c7",
   "--color-secondary": "#7c3aed",
   "--color-accent": "#db2777",
-  "--color-header-bg": "#ffffff",
-  "--color-header-text": "#0f172a",
-  "--color-bg": "#f8fafc",
-  "--color-card": "#ffffff",
-  "--color-card-border": "#e2e8f0",
+  "--color-header-bg": "#0f172a",
+  "--color-header-text": "#ffffff",
+  "--color-bg": "#f0f4f9",
+  "--color-card": "rgba(255, 255, 255, 0.92)",
+  "--color-card-border": "rgba(2, 132, 199, 0.25)",
   "--color-text": "#0f172a",
-  "--color-text-muted": "#64748b",
+  "--color-text-muted": "#475569",
   "--color-success": "#16a34a",
   "--color-danger": "#e11d48",
   "--color-warning": "#d97706",
-  "--radius": "14px",
+  "--radius": "18px",
   "--font-size-base": "15px",
 };
-
 
 const DEFAULT_LOGOS = { brand: "", bg: "", icon: "" };
 let LOGOS = { ...DEFAULT_LOGOS };
@@ -87,16 +86,18 @@ function toggleThemeMode() {
 function applyLogos(logos) {
   LOGOS = { ...DEFAULT_LOGOS, ...(logos || {}) };
 
-  const brandEl = document.getElementById("surveyBrandIcon") || document.getElementById("sideBrandIcon");
+  const brandEl = document.getElementById("surveyBrandIcon");
   if (brandEl) {
+    brandEl.classList.remove("survey-brand-icon-img");
     brandEl.innerHTML = "";
     if (LOGOS.brand) {
+      brandEl.classList.add("survey-brand-icon-img");
       const img = document.createElement("img");
       img.src = LOGOS.brand;
       img.alt = "Brand Logo";
       brandEl.appendChild(img);
     } else {
-      brandEl.textContent = "⚡";
+      brandEl.textContent = "⭐";
     }
   }
 

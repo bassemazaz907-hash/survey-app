@@ -42,13 +42,53 @@
     <!-- ==================== VIEW 1: NEW INSPECTION REPORT ==================== -->
     <section id="view-new" class="tab-view active">
       <div class="page-header" style="margin-bottom: 24px; text-align: center;">
-        <h1 id="pageHeading" style="font-size: 2em; font-weight: 900; background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">تقرير فحص جديد ⚡</h1>
-        <p class="subtitle" id="pageSubHeading" style="color: var(--color-text-muted);">تسجيل دقيق وشامل لكافة بنود ومعايير الفحص اليومي والجزاءات</p>
+        <h1 id="pageHeading" style="font-size: 2.2em; font-weight: 900; background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 30px rgba(0, 240, 255, 0.3);">تقرير فحص جديد ⚡</h1>
+        <p class="subtitle" id="pageSubHeading" style="color: var(--color-text-muted); font-size: 1.05em;">تسجيل دقيق وشامل لكافة بنود ومعايير الفحص اليومي والجزاءات</p>
+      </div>
+
+      <!-- Live Inspection Cyber HUD -->
+      <div class="inspection-hud-card card" id="inspectionHudCard">
+        <div class="hud-top-bar">
+          <div class="hud-title-wrap">
+            <span class="hud-pulse-icon">⚡</span>
+            <div>
+              <div class="hud-title">مؤشر الفحص المباشر</div>
+              <div class="hud-subtitle" id="hudProgressText">جاري الفحص المباشر...</div>
+            </div>
+          </div>
+          <div class="hud-score-badge" id="hudScoreBadge">
+            <span class="hud-score-val" id="hudScoreVal">100%</span>
+            <span class="hud-score-lbl">نسبة المطابقة</span>
+          </div>
+        </div>
+
+        <div class="hud-progress-track">
+          <div class="hud-progress-fill" id="hudProgressFill" style="width: 100%;"></div>
+        </div>
+
+        <div class="hud-stats-grid">
+          <div class="hud-stat-pill pill-pass">
+            <span class="stat-icon">✓</span>
+            <span class="stat-label">مطابق</span>
+            <span class="stat-num" id="hudPassCount">0</span>
+          </div>
+          <div class="hud-stat-pill pill-fail">
+            <span class="stat-icon">✕</span>
+            <span class="stat-label">غير مطابق</span>
+            <span class="stat-num" id="hudFailCount">0</span>
+          </div>
+          <div class="hud-stat-pill pill-penalty">
+            <span class="stat-icon">⚠️</span>
+            <span class="stat-label">الجزاءات</span>
+            <span class="stat-num" id="hudPenaltyCount">0.00 ج.م</span>
+          </div>
+        </div>
       </div>
 
       <form id="inspectionForm" novalidate>
         <!-- Meta Info Card (Date & Shift) -->
         <div class="card" style="margin-bottom: 20px;">
+
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
             <div class="field">
               <label for="reportDate" id="labelDate">التاريخ</label>

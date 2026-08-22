@@ -1,7 +1,7 @@
 {
-  "name": "inspection-system",
-  "version": "2.0.0",
-  "description": "نظام الفحص اليومي والتقييم الذكي مع لوحة تحكم متقدمة — Neon Cyber Edition",
+  "name": "survey-app",
+  "version": "1.0.0",
+  "description": "استبيان رضا العملاء — تصميم نيون حديث وأنيق",
   "type": "module",
   "main": "server/index.js",
   "scripts": {

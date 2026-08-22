@@ -177,7 +177,7 @@ function renderInspectionSections() {
     // Section Header
     const secHeader = el("div", { class: "section-header" }, [
       el("div", { class: "section-title" }, [
-        el("span", { style: "font-size:1.2em;" }, ["📋"]),
+        el("span", { class: "section-icon-glass" }, ["📋"]),
         el("span", {}, [s.name]),
       ]),
       el("span", { class: "section-badge" }, [`${items.length} ${l.items_label || "بنود"}`]),
@@ -212,7 +212,7 @@ function renderInspectionSections() {
 
         const toggleGroup = el("div", { class: "item-toggle-group" });
 
-        // Pass Button
+        // Pass Button with Glass Icon
         const passBtn = el(
           "button",
           {
@@ -221,10 +221,13 @@ function renderInspectionSections() {
             id: `pass-btn-${item.id}`,
             onclick: () => setItemStatus(item.id, "pass"),
           },
-          [el("span", {}, ["✓"]), el("span", {}, [passLabel])]
+          [
+            el("span", { class: "status-icon-glass icon-pass-glass" }, ["✓"]),
+            el("span", { class: "status-btn-text" }, [passLabel]),
+          ]
         );
 
-        // Fail Button
+        // Fail Button with Glass Icon
         const failBtn = el(
           "button",
           {
@@ -233,11 +236,15 @@ function renderInspectionSections() {
             id: `fail-btn-${item.id}`,
             onclick: () => setItemStatus(item.id, "fail"),
           },
-          [el("span", {}, ["✕"]), el("span", {}, [failLabel])]
+          [
+            el("span", { class: "status-icon-glass icon-fail-glass" }, ["✕"]),
+            el("span", { class: "status-btn-text" }, [failLabel]),
+          ]
         );
 
         toggleGroup.appendChild(passBtn);
         toggleGroup.appendChild(failBtn);
+
         mainRow.appendChild(toggleGroup);
         itemRow.appendChild(mainRow);
 
@@ -260,6 +267,46 @@ function renderInspectionSections() {
     secCard.appendChild(itemsList);
     container.appendChild(secCard);
   }
+
+  updateLiveHud();
+}
+
+function updateLiveHud() {
+  const items = Object.values(itemStates);
+  const total = items.length;
+  const passCount = items.filter((i) => i.status === "pass").length;
+  const failCount = items.filter((i) => i.status === "fail").length;
+  const rate = total > 0 ? Math.round((passCount / total) * 100) : 100;
+
+  const penaltyTotal = currentPenalties.reduce((sum, p) => {
+    return sum + (Number(p.amount) || 0) * (Number(p.count) || 1);
+  }, 0);
+
+  const passEl = document.getElementById("hudPassCount");
+  const failEl = document.getElementById("hudFailCount");
+  const penaltyEl = document.getElementById("hudPenaltyCount");
+  const scoreVal = document.getElementById("hudScoreVal");
+  const fill = document.getElementById("hudProgressFill");
+  const progressText = document.getElementById("hudProgressText");
+
+  if (passEl) passEl.textContent = String(passCount);
+  if (failEl) failEl.textContent = String(failCount);
+  if (penaltyEl) penaltyEl.textContent = penaltyTotal.toFixed(2) + " ج.م";
+  if (scoreVal) {
+    scoreVal.textContent = rate + "%";
+    scoreVal.style.color = rate >= 85 ? "var(--color-success)" : rate >= 65 ? "var(--color-warning)" : "var(--color-danger)";
+  }
+  if (fill) {
+    fill.style.width = rate + "%";
+    fill.style.background = rate >= 85
+      ? "linear-gradient(90deg, #00ff9d 0%, #00f0ff 100%)"
+      : rate >= 65
+      ? "linear-gradient(90deg, #ffb703 0%, #00f0ff 100%)"
+      : "linear-gradient(90deg, #ff2a5f 0%, #ffb703 100%)";
+  }
+  if (progressText) {
+    progressText.textContent = `${passCount} مطابق / ${failCount} غير مطابق من إجمالي ${total} بند`;
+  }
 }
 
 function setItemStatus(itemId, status) {
@@ -272,7 +319,10 @@ function setItemStatus(itemId, status) {
     passBtn.classList.toggle("active", status === "pass");
     failBtn.classList.toggle("active", status === "fail");
   }
+
+  updateLiveHud();
 }
+
 
 // ==================== Penalties Module ====================
 function addPenaltyRow(defaultData = null) {
@@ -400,7 +450,10 @@ function updatePenaltiesTotal() {
   }
   const badge = document.getElementById("penaltyTotalAmountBadge");
   if (badge) badge.textContent = `${total.toFixed(2)} ج.م`;
+
+  updateLiveHud();
 }
+
 
 // ==================== Submit Inspection Report ====================
 async function handleReportSubmit(e) {
