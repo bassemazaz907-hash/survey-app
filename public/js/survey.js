@@ -136,6 +136,15 @@ function renderQuestions() {
 }
 
 function selectOption(questionKey, ratingKey) {
+  // Toggle deselect if already selected
+  if (selected[questionKey] === ratingKey) {
+    delete selected[questionKey];
+    document.querySelectorAll(`[data-q="${questionKey}"] .survey-option`).forEach((o) => {
+      o.classList.remove("active");
+    });
+    return;
+  }
+
   selected[questionKey] = ratingKey;
   document.querySelectorAll(`[data-q="${questionKey}"] .survey-option`).forEach((o) => {
     o.classList.toggle("active", o.dataset.rating === ratingKey);
