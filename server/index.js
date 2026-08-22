@@ -1,5 +1,62 @@
 import compression from "compression";
 
+
+// ==================== تتبع تكرار زيارات ورقم الموبايل للعميل ====================
+async function getMobileHistory(mobile) {
+  if (!mobile || typeof mobile !== "string") return { count: 1, isRepeat: false, previousNames: [] };
+  
+  const cleanDigits = mobile.replace(/\D/g, "");
+  if (cleanDigits.length < 7) return { count: 1, isRepeat: false, previousNames: [] };
+  const suffix = cleanDigits.slice(-9); // Compare last 9 digits for accuracy (e.g. 1012345678)
+
+  let matchedResponses = [];
+
+  try {
+    const db = await getDb();
+    if (db) {
+      const pool = await getPool();
+      if (pool) {
+        const query = isPg
+          ? "SELECT customer_name, customer_mobile, created_at FROM survey_app_responses WHERE customer_mobile LIKE $1 ORDER BY id DESC"
+          : "SELECT customer_name, customer_mobile, created_at FROM survey_app_responses WHERE customer_mobile LIKE ? ORDER BY id DESC";
+        const [rows] = await pool.query(query, [`%${suffix}%`]);
+        matchedResponses = Array.isArray(rows) ? rows : (rows && rows.rows ? rows.rows : []);
+      }
+    }
+  } catch (e) {
+    console.warn("[Mobile History DB Warning]:", e.message);
+  }
+
+  // Also check local responses
+  try {
+    const { readLocalResponses } = await import("./db.js");
+    const locals = await readLocalResponses();
+    const matchedLocals = locals.filter(r => {
+      const num = (r.customerMobile || "").replace(/\D/g, "");
+      return num.endsWith(suffix);
+    });
+    if (matchedLocals.length > matchedResponses.length) {
+      matchedResponses = matchedLocals;
+    }
+  } catch (e) {}
+
+  const count = Math.max(1, matchedResponses.length);
+  const isRepeat = count > 1;
+
+  // Extract distinct previous names
+  const nameSet = new Set();
+  for (const r of matchedResponses) {
+    const n = (r.customer_name || r.customerName || "").trim();
+    if (n) nameSet.add(n);
+  }
+
+  return {
+    count,
+    isRepeat,
+    previousNames: Array.from(nameSet),
+  };
+}
+
 // ==================== تكامل إشعارات Slack ====================
 async function sendSlackNotification({ name, mobile, notes, ratings, questions, isTest = false }) {
   try {
@@ -13,6 +70,12 @@ async function sendSlackNotification({ name, mobile, notes, ratings, questions, 
       neutral: { label: "محايد 😐", color: "#ffb703" },
       bad: { label: "سيئ 😞", color: "#ff2a5f" }
     };
+
+    // Calculate mobile visit history (x2, x3...)
+    const history = await getMobileHistory(mobile);
+    const countBadge = history.count > 1 ? (" `[ x" + history.count + " 🔁 ]`") : "";
+    const otherNames = history.previousNames.filter(n => n !== (name || "").trim());
+    const nameExtra = otherNames.length > 0 ? (" _(أسماء سابقة: " + otherNames.join("، ") + ")_") : "";
 
     let ratingFields = [];
     let worstRating = "good";
@@ -31,11 +94,15 @@ async function sendSlackNotification({ name, mobile, notes, ratings, questions, 
     }
 
     const color = isTest ? "#00f0ff" : (worstRating === "bad" ? "#ff2a5f" : (worstRating === "neutral" ? "#ffb703" : "#00ff9d"));
-    const titleText = isTest ? "🔔 تجربة ربط إشعارات Slack — Survey App" : "🌟 تقييم جديد لرضا العملاء";
+    const titleText = isTest 
+      ? "🔔 تجربة ربط إشعارات Slack — Survey App" 
+      : (history.count > 1 ? `🌟 تقييم عميل متكرر [ x${history.count} ]` : "🌟 تقييم جديد لرضا العملاء");
 
-        const notificationText = isTest 
-      ? `🔔 تجربة ربط إشعارات Slack — Survey App` 
-      : `🌟 <!here> تقييم جديد لرضا العملاء من: ${name || "عميل"} (${mobile || "بدون رقم"})`;
+    const notificationText = isTest 
+      ? "🔔 تجربة ربط إشعارات Slack — Survey App" 
+      : (history.count > 1 
+          ? `🌟 <!here> تقييم عميل متكرر [ x${history.count} 🔁 ] من: ${name || "عميل"} (${mobile || "بدون رقم"})`
+          : `🌟 <!here> تقييم جديد لرضا العملاء من: ${name || "عميل"} (${mobile || "بدون رقم"})`);
 
     const payload = {
       text: notificationText,
@@ -56,11 +123,11 @@ async function sendSlackNotification({ name, mobile, notes, ratings, questions, 
               fields: [
                 {
                   type: "mrkdwn",
-                  text: `*👤 اسم العميل:*\n${name || "عميل بدون اسم"}`
+                  text: `*👤 اسم العميل:*\n${name || "عميل بدون اسم"}${nameExtra}`
                 },
                 {
                   type: "mrkdwn",
-                  text: `*📱 رقم الموبايل:*\n${mobile ? `<tel:${mobile}|${mobile}>` : "بدون رقم"}`
+                  text: `*📱 رقم الموبايل:*\n${mobile ? `<tel:${mobile}|${mobile}>` : "بدون رقم"}${countBadge}`
                 },
                 {
                   type: "mrkdwn",
@@ -68,7 +135,7 @@ async function sendSlackNotification({ name, mobile, notes, ratings, questions, 
                 },
                 {
                   type: "mrkdwn",
-                  text: `*⚡ الحالة:* ${isTest ? "إشعار تجريبي" : "تقييم حقيقي"}`
+                  text: `*⚡ مرات التقييم:* ${history.count > 1 ? `*${history.count} مرات (عميل متكرر 🔥)*` : "أول مرة 🆕"}`
                 }
               ]
             }
