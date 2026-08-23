@@ -12,15 +12,20 @@ async function getMobileHistory(mobile) {
   let matchedResponses = [];
 
   try {
-    const db = await getDb();
-    if (db) {
-      const pool = await getPool();
-      if (pool) {
-        const query = isPg
-          ? "SELECT customer_name, customer_mobile, created_at FROM survey_app_responses WHERE customer_mobile LIKE $1 ORDER BY id DESC"
-          : "SELECT customer_name, customer_mobile, created_at FROM survey_app_responses WHERE customer_mobile LIKE ? ORDER BY id DESC";
-        const [rows] = await pool.query(query, [`%${suffix}%`]);
-        matchedResponses = Array.isArray(rows) ? rows : (rows && rows.rows ? rows.rows : []);
+    const pool = await getPool();
+    if (pool) {
+      if (isPg) {
+        const res = await pool.query(
+          "SELECT customer_name, customer_mobile, created_at FROM survey_app_responses WHERE customer_mobile LIKE $1 ORDER BY id DESC",
+          [`%${suffix}%`]
+        );
+        matchedResponses = res && Array.isArray(res.rows) ? res.rows : [];
+      } else {
+        const [rows] = await pool.query(
+          "SELECT customer_name, customer_mobile, created_at FROM survey_app_responses WHERE customer_mobile LIKE ? ORDER BY id DESC",
+          [`%${suffix}%`]
+        );
+        matchedResponses = Array.isArray(rows) ? rows : [];
       }
     }
   } catch (e) {
@@ -32,7 +37,7 @@ async function getMobileHistory(mobile) {
     const { readLocalResponses } = await import("./db.js");
     const locals = await readLocalResponses();
     const matchedLocals = locals.filter(r => {
-      const num = (r.customerMobile || "").replace(/\D/g, "");
+      const num = (r.customerMobile || r.customer_mobile || "").replace(/\D/g, "");
       return num.endsWith(suffix);
     });
     if (matchedLocals.length > matchedResponses.length) {
