@@ -1,5 +1,15 @@
 import compression from "compression";
-
+import "dotenv/config";
+import os from "node:os";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import QRCode from "qrcode";
+import { eq, desc, inArray } from "drizzle-orm";
+import { surveyAppResponses, surveyAppRatings } from "../drizzle/schema.js";
+import { getDb, getAppSettings, saveAppSettings, getSetting, setSetting, initSchema, insertReturnId, getPool, isPg, readLocalResponses } from "./db.js";
+import { hashPassword, verifyPassword, createToken, isValidToken, revokeToken } from "./auth.js";
 
 // ==================== تتبع تكرار زيارات ورقم الموبايل للعميل ====================
 async function getMobileHistory(mobile) {
@@ -7,7 +17,7 @@ async function getMobileHistory(mobile) {
   
   const cleanDigits = mobile.replace(/\D/g, "");
   if (cleanDigits.length < 7) return { count: 1, isRepeat: false, previousNames: [] };
-  const suffix = cleanDigits.slice(-9); // Compare last 9 digits for accuracy (e.g. 1012345678)
+  const suffix = cleanDigits.slice(-9); // Compare last 9 digits for accuracy (e.g. 154706262)
 
   let matchedResponses = [];
 
@@ -34,7 +44,6 @@ async function getMobileHistory(mobile) {
 
   // Also check local responses
   try {
-    const { readLocalResponses } = await import("./db.js");
     const locals = await readLocalResponses();
     const matchedLocals = locals.filter(r => {
       const num = (r.customerMobile || r.customer_mobile || "").replace(/\D/g, "");
@@ -176,17 +185,6 @@ async function sendSlackNotification({ name, mobile, notes, ratings, questions, 
   }
 }
 
-import "dotenv/config";
-import os from "node:os";
-import path from "node:path";
-import fs from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import express from "express";
-import QRCode from "qrcode";
-import { eq, desc, inArray } from "drizzle-orm";
-import { surveyAppResponses, surveyAppRatings } from "../drizzle/schema.js";
-import { getDb, getAppSettings, saveAppSettings, getSetting, setSetting, initSchema, insertReturnId } from "./db.js";
-import { hashPassword, verifyPassword, createToken, isValidToken, revokeToken } from "./auth.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
