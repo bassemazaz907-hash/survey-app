@@ -266,6 +266,14 @@ function resetSurvey() {
   document.querySelectorAll(".survey-option").forEach((o) => o.classList.remove("active"));
 }
 
+// Disable any browser autofill on load
+window.addEventListener("DOMContentLoaded", () => {
+  const nameEl = document.getElementById("surveyName");
+  const mobileEl = document.getElementById("surveyMobile");
+  if (nameEl) nameEl.value = "";
+  if (mobileEl) mobileEl.value = "";
+});
+
 document.getElementById("surveyForm").addEventListener("submit", (e) => {
   e.preventDefault();
   submitSurvey();

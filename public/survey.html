@@ -26,17 +26,17 @@
       <p class=survey-subtitle id=surveySubtitle>تقييمك يساعدنا على التحسّن — شكراً لوقتك!</p>
     </div>
 
-    <form id=surveyForm novalidate>
+    <form id="surveyForm" autocomplete="off" novalidate>
       <div id=surveyQuestions></div>
 
       <div class=card>
         <div class=survey-field>
           <label class=survey-notes-label for=surveyName id=surveyNameLabel>اسم العميل</label>
-          <input type=text id=surveyName placeholder=اكتب اسمك هنا... autocomplete=name required />
+          <input type="text" id="surveyName" name="guest_name_field" placeholder="اكتب اسمك هنا..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required />
         </div>
         <div class=survey-field>
           <label class=survey-notes-label for=surveyMobile id=surveyMobileLabel>رقم الموبايل</label>
-          <input type=tel id=surveyMobile placeholder=مثال: 01012345678 autocomplete=tel inputmode=tel required />
+          <input type="tel" id="surveyMobile" name="guest_phone_field" placeholder="مثال: 01012345678" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="tel" required />
         </div>
       </div>
 
