@@ -504,6 +504,10 @@ app.get("/api/settings/public", handle(async (req, res) => {
 // ==================== إرسال الاستبيان ====================
 app.post("/api/survey", handle(async (req, res) => {
   const { ratings = {}, notes, name, mobile } = req.body || {};
+  const cleanMobile = typeof mobile === "string" ? mobile.replace(/\s+/g, "").trim() : "";
+  if (!/^01\d{12}$/.test(cleanMobile)) {
+    return res.status(400).json({ error: "رقم الموبايل يجب أن يبدأ بـ 01 ويتكون من 14 رقم بالضبط" });
+  }
   const questions = await getActiveQuestions();
   const validKeys = new Set(questions.map(q => q.key));
 
@@ -524,7 +528,7 @@ app.post("/api/survey", handle(async (req, res) => {
       const id = await db.transaction(async (tx) => {
         const responseId = await insertReturnId(tx, surveyAppResponses, {
           customerName: typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : null,
-          customerMobile: typeof mobile === "string" && mobile.trim() ? mobile.trim().slice(0, 30) : null,
+          customerMobile: cleanMobile,
           notes: typeof notes === "string" && notes.trim() ? notes.trim().slice(0, 2000) : null,
         });
         if (Object.keys(clean).length) {
@@ -538,7 +542,7 @@ app.post("/api/survey", handle(async (req, res) => {
       // Send Slack Notification asynchronously in background
       sendSlackNotification({
         name: typeof name === "string" ? name.trim() : null,
-        mobile: typeof mobile === "string" ? mobile.trim() : null,
+        mobile: cleanMobile,
         notes: typeof notes === "string" ? notes.trim() : null,
         ratings: clean,
         questions
@@ -554,7 +558,7 @@ app.post("/api/survey", handle(async (req, res) => {
   const { saveLocalResponse } = await import("./db.js");
   const localId = await saveLocalResponse({
     customerName: typeof name === "string" && name.trim() ? name.trim().slice(0, 120) : null,
-    customerMobile: typeof mobile === "string" && mobile.trim() ? mobile.trim().slice(0, 30) : null,
+    customerMobile: cleanMobile,
     notes: typeof notes === "string" && notes.trim() ? notes.trim().slice(0, 2000) : null,
     ratings: clean,
   });
@@ -562,7 +566,7 @@ app.post("/api/survey", handle(async (req, res) => {
   // Send Slack Notification asynchronously in background
   sendSlackNotification({
     name: typeof name === "string" ? name.trim() : null,
-    mobile: typeof mobile === "string" ? mobile.trim() : null,
+    mobile: cleanMobile,
     notes: typeof notes === "string" ? notes.trim() : null,
     ratings: clean,
     questions
