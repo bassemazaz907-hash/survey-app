@@ -36,7 +36,7 @@
         </div>
         <div class=survey-field>
           <label class=survey-notes-label for=surveyMobile id=surveyMobileLabel>رقم الموبايل</label>
-          <input type="tel" id="surveyMobile" name="guest_phone_field" placeholder="مثال: 01012345678" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="tel" required />
+          <input type="tel" id="surveyMobile" name="guest_phone_field" placeholder="مثال: 01012345678901" minlength="14" maxlength="14" pattern="^01[0-9]{12}$" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" required />
         </div>
       </div>
 
