@@ -1,8 +1,8 @@
 {
-  "name": "نظام الفحص والاستبيان الذكي — Neon Inspection",
-  "short_name": "Neon Inspection",
-  "description": "تطبيق الفحص والتقييم الذكي وإدارة الجودة بتصميم نيون عصري",
-  "start_url": "/",
+  "name": "استبيان رضا العملاء — Neon Survey",
+  "short_name": "استبيان العملاء",
+  "description": "استبيان رضا العملاء بتصميم نيون عصري",
+  "start_url": "/survey.html",
   "display": "standalone",
   "background_color": "#060813",
   "theme_color": "#00f0ff",
