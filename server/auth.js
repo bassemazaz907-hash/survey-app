@@ -1,6 +1,14 @@
 import crypto from "node:crypto";
 
-const validTokens = new Set();
+const revokedTokens = new Set();
+
+function getTokenSecret() {
+  return process.env.AUTH_SECRET || process.env.ADMIN_PASSWORD || process.env.DATABASE_URL || "survey-app-stateless-secret";
+}
+
+function signPayload(payload) {
+  return crypto.createHmac("sha256", getTokenSecret()).update(payload).digest("hex");
+}
 
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -34,15 +42,25 @@ export function verifyPassword(password, stored) {
 }
 
 export function createToken() {
-  const token = crypto.randomBytes(24).toString("hex");
-  validTokens.add(token);
-  return token;
+  const payload = `${Date.now()}.${crypto.randomBytes(16).toString("hex")}`;
+  const sig = signPayload(payload);
+  return `${payload}.${sig}`;
 }
 
 export function isValidToken(token) {
-  return typeof token === "string" && validTokens.has(token);
+  if (typeof token !== "string" || revokedTokens.has(token)) return false;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  const [ts, nonce, sig] = parts;
+  if (!ts || !nonce || !sig) return false;
+  const expected = signPayload(`${ts}.${nonce}`);
+  try {
+    return crypto.timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(expected, "hex"));
+  } catch {
+    return false;
+  }
 }
 
 export function revokeToken(token) {
-  validTokens.delete(token);
+  if (typeof token === "string") revokedTokens.add(token);
 }
