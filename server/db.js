@@ -1,6 +1,7 @@
 import "dotenv/config";
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mysql from "mysql2/promise";
@@ -11,17 +12,22 @@ import { eq } from "drizzle-orm";
 import * as schema from "../drizzle/schema.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.join(__dirname, "..", "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "survey-app-data")
+  : path.join(__dirname, "..", "data");
 const SETTINGS_FILE = path.join(DATA_DIR, "local_settings.json");
 const RESPONSES_FILE = path.join(DATA_DIR, "local_responses.json");
 
 function ensureDataDirSync() {
-  if (!fsSync.existsSync(DATA_DIR)) {
-    fsSync.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fsSync.existsSync(DATA_DIR)) {
+      fsSync.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch (e) {
+    console.warn("[Storage] Local data dir unavailable:", e.message);
   }
 }
 ensureDataDirSync();
-
 export const isPg = /^postgres/.test(process.env.DATABASE_URL || "");
 
 pg.types.setTypeParser(1082, (v) => v);
