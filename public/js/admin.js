@@ -873,6 +873,7 @@ async function loadSurvey() {
     renderAdvancedDashboard(stats, responses);
     renderStructuredQuestionStats(stats);
     renderFilteredResponses();
+      renderCustomersLog();
   } catch (e) {
     toast(e.message, "error", "⚠️");
   }
@@ -896,6 +897,96 @@ function applySurveyFilters() {
     }
     return true;
   });
+}
+
+function getFilteredCustomers() {
+  const q = (document.getElementById("customersSearchInput")?.value || "").trim().toLowerCase();
+  return allResponses.filter((r) => {
+    if (!q) return true;
+    const name = (r.customerName || "").toLowerCase();
+    const mobile = (r.customerMobile || "").toLowerCase();
+    return name.includes(q) || mobile.includes(q);
+  });
+}
+
+function renderCustomersLog() {
+  const tbody = document.getElementById("customersTableBody");
+  const badge = document.getElementById("customersCountBadge");
+  if (!tbody) return;
+
+  const list = getFilteredCustomers();
+  if (badge) badge.textContent = `${list.length} عميل`;
+
+  tbody.innerHTML = "";
+  if (!list.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.style.cssText = "padding:28px;text-align:center;color:var(--color-text-muted)";
+    td.textContent = "لا توجد بيانات عملاء لعرضها";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  list.forEach((r, idx) => {
+    const tr = document.createElement("tr");
+    tr.style.borderBottom = "1px solid rgba(255,255,255,0.06)";
+
+    const tdIdx = document.createElement("td");
+    tdIdx.style.padding = "12px 10px";
+    tdIdx.textContent = String(idx + 1);
+
+    const tdName = document.createElement("td");
+    tdName.style.cssText = "padding:12px 10px;font-weight:700";
+    tdName.textContent = r.customerName || "عميل بدون اسم";
+
+    const tdMobile = document.createElement("td");
+    tdMobile.style.cssText = "padding:12px 10px;direction:ltr;text-align:right";
+    if (r.customerMobile) {
+      const a = document.createElement("a");
+      a.href = "tel:" + r.customerMobile;
+      a.className = "resp-phone-link";
+      a.textContent = r.customerMobile;
+      tdMobile.appendChild(a);
+    } else {
+      tdMobile.textContent = "—";
+    }
+
+    const tdDate = document.createElement("td");
+    tdDate.style.cssText = "padding:12px 10px;color:var(--color-text-muted)";
+    tdDate.textContent = surveyDateStr(r.createdAt);
+
+    tr.appendChild(tdIdx);
+    tr.appendChild(tdName);
+    tr.appendChild(tdMobile);
+    tr.appendChild(tdDate);
+    tbody.appendChild(tr);
+  });
+}
+
+function exportCustomersCsv() {
+  const list = getFilteredCustomers();
+  if (!list.length) return toast("لا توجد بيانات عملاء للتصدير", "error", "⚠️");
+  const rows = [["#", "اسم العميل", "رقم الموبايل", "تاريخ التقييم"]];
+  list.forEach((r, idx) => {
+    rows.push([
+      String(idx + 1),
+      r.customerName || "عميل بدون اسم",
+      r.customerMobile || "",
+      surveyDateStr(r.createdAt),
+    ]);
+  });
+  const csv = "\uFEFF" + rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `customers-log-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function renderFilteredResponses() {
@@ -1403,6 +1494,8 @@ function init() {
   document.querySelectorAll("[data-mode-toggle]").forEach((btn) => {
     btn.addEventListener("click", toggleThemeMode);
   });
+  document.getElementById("customersSearchInput")?.addEventListener("input", renderCustomersLog);
+  document.getElementById("exportCustomersCsvBtn")?.addEventListener("click", exportCustomersCsv);
 
   applyTheme({});
   updateModeButton();
