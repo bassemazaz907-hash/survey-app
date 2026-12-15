@@ -37,7 +37,7 @@ const FALLBACK = {
     nameLabel: "اسم العميل",
     namePlaceholder: "اكتب اسمك هنا...",
     mobileLabel: "رقم الموبايل",
-    mobilePlaceholder: "مثال: 01012345678",
+    mobilePlaceholder: "مثال: 01012345678901",
     notesLabel: "ملاحظاتك لنا",
     notesPlaceholder: "اكتب أي ملاحظة أو اقتراح...",
     submitBtn: "إرسال التقييم ✨",
@@ -49,6 +49,7 @@ const FALLBACK = {
     needRating: "اختر تقييماً في سؤال واحد على الأقل",
     needName: "من فضلك أدخل اسمك",
     needMobile: "من فضلك أدخل رقم الموبايل",
+    invalidMobile: "رقم الموبايل يجب أن يبدأ بـ 01 ويتكون من 14 رقم بالضبط",
     sendError: "حدث خطأ أثناء الإرسال، حاول مرة أخرى",
     sending: "جارٍ الإرسال...",
     "r.bad": "سيئ",
@@ -61,7 +62,7 @@ const FALLBACK = {
     nameLabel: "Customer name",
     namePlaceholder: "Type your name here...",
     mobileLabel: "Mobile number",
-    mobilePlaceholder: "e.g. 01012345678",
+    mobilePlaceholder: "e.g. 01012345678901",
     notesLabel: "Your notes",
     notesPlaceholder: "Write any note or suggestion...",
     submitBtn: "Submit rating ✨",
@@ -73,6 +74,7 @@ const FALLBACK = {
     needRating: "Please select at least one rating",
     needName: "Please enter your name",
     needMobile: "Please enter your mobile number",
+    invalidMobile: "Mobile number must start with 01 and be exactly 14 digits",
     sendError: "Something went wrong, please try again",
     sending: "Sending...",
     "r.bad": "Bad",
@@ -212,8 +214,14 @@ async function submitSurvey() {
     document.getElementById("surveyName").focus();
     return;
   }
-  if (!mobile) {
+  const cleanMobile = mobile.replace(/\s+/g, "");
+  if (!cleanMobile) {
     alert(t("needMobile"));
+    document.getElementById("surveyMobile").focus();
+    return;
+  }
+  if (!/^01\d{12}$/.test(cleanMobile)) {
+    alert(t("invalidMobile"));
     document.getElementById("surveyMobile").focus();
     return;
   }
@@ -238,8 +246,13 @@ async function submitSurvey() {
     const res = await fetch("/api/survey", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ratings, notes, name, mobile }),
+      body: JSON.stringify({ ratings, notes, name, mobile: cleanMobile }),
     });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      alert(errData.error || t("sendError"));
+      return;
+    }
     
     // Switch to done screen immediately
     document.getElementById("surveyForm").style.display = "none";
