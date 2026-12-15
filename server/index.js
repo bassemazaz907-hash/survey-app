@@ -74,7 +74,7 @@ async function getMobileHistory(mobile) {
 // ==================== تكامل إشعارات Slack ====================
 async function sendSlackNotification({ name, mobile, notes, ratings, questions, isTest = false }) {
   try {
-    const webhookUrl = await getSetting("slack_webhook_url");
+    const webhookUrl = (await getSetting("slack_webhook_url")) || process.env.SLACK_WEBHOOK_URL || "";
     const enabled = await getSetting("slack_enabled");
     
     if (!webhookUrl || (enabled === "false" && !isTest)) return;
@@ -446,7 +446,7 @@ async function buildSettingsPayload(current) {
     content,
     questions,
     surveyUrl: current.surveyUrl || defaultPublicUrl,
-    slackWebhook: await getSetting("slack_webhook_url", ""),
+    slackWebhook: (await getSetting("slack_webhook_url", "")) || process.env.SLACK_WEBHOOK_URL || "",
     slackEnabled: (await getSetting("slack_enabled", "true")) !== "false",
     lanUrl: getLanUrl(),
   };
