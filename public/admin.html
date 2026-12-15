@@ -39,6 +39,9 @@
         <button class="nav-item active" data-tab="survey">
           <span class="nav-icon">📊</span><span>النتائج والتحليلات</span>
         </button>
+        <button class="nav-item" data-tab="customers">
+          <span class="nav-icon">👥</span><span>سجل بيانات العملاء</span>
+        </button>
         <button class="nav-item" data-tab="criteria">
           <span class="nav-icon">📋</span><span>بنود وأسئلة التقييم</span>
         </button>
@@ -172,6 +175,43 @@
           <div class="survey-responses-feed" id="surveyResponsesList"></div>
         </div>
       </section>
+
+    <!-- ===== سجل بيانات العملاء بدون تقييمات ===== -->
+    <section id="view-customers" class="view">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+        <div>
+          <h1>سجل بيانات العملاء 👥</h1>
+          <div class="subtitle">عرض اسم العميل، رقم الموبايل، وتاريخ التقييم فقط بدون تفاصيل التقييمات</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span class="badge badge-info" id="customersCountBadge">0 عميل</span>
+          <button class="btn btn-secondary btn-sm" id="exportCustomersCsvBtn">تصدير سجل العملاء (CSV) 📥</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="form-row" style="margin-bottom:16px">
+          <div class="field" style="flex:1">
+            <label>بحث بالاسم أو رقم الموبايل</label>
+            <input type="text" id="customersSearchInput" placeholder="ابحث باسم العميل أو رقم الموبايل..." />
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;text-align:right">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.12);color:var(--color-text-muted)">
+                <th style="padding:12px 10px">#</th>
+                <th style="padding:12px 10px">اسم العميل</th>
+                <th style="padding:12px 10px">رقم الموبايل</th>
+                <th style="padding:12px 10px">تاريخ التقييم</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
       <!-- ===== بنود وأسئلة التقييم (جديد وديناميكي) ===== -->
       <section id="view-criteria" class="view">
