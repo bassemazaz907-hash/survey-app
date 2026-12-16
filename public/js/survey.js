@@ -214,14 +214,14 @@ async function submitSurvey() {
     document.getElementById("surveyName").focus();
     return;
   }
-  const cleanMobile = mobile.replace(/\s+/g, "");
+  const cleanMobile = String(mobile || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0)).replace(/\D/g, "");
   if (!cleanMobile) {
     alert(t("needMobile"));
     document.getElementById("surveyMobile").focus();
     return;
   }
   if (!/^01\d{12}$/.test(cleanMobile)) {
-    alert(t("invalidMobile"));
+    alert(`${t("invalidMobile")} (${cleanMobile.length}/14)`);
     document.getElementById("surveyMobile").focus();
     return;
   }
