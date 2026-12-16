@@ -504,7 +504,7 @@ app.get("/api/settings/public", handle(async (req, res) => {
 // ==================== إرسال الاستبيان ====================
 app.post("/api/survey", handle(async (req, res) => {
   const { ratings = {}, notes, name, mobile } = req.body || {};
-  const cleanMobile = typeof mobile === "string" ? mobile.replace(/\s+/g, "").trim() : "";
+  const cleanMobile = String(mobile || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0)).replace(/\D/g, "");
   if (!/^01\d{12}$/.test(cleanMobile)) {
     return res.status(400).json({ error: "رقم الموبايل يجب أن يبدأ بـ 01 ويتكون من 14 رقم بالضبط" });
   }
