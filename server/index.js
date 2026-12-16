@@ -540,7 +540,7 @@ app.post("/api/survey", handle(async (req, res) => {
       });
 
       // Send Slack Notification asynchronously in background
-      sendSlackNotification({
+      await sendSlackNotification({
         name: typeof name === "string" ? name.trim() : null,
         mobile: cleanMobile,
         notes: typeof notes === "string" ? notes.trim() : null,
@@ -564,7 +564,7 @@ app.post("/api/survey", handle(async (req, res) => {
   });
 
   // Send Slack Notification asynchronously in background
-  sendSlackNotification({
+  await sendSlackNotification({
     name: typeof name === "string" ? name.trim() : null,
     mobile: cleanMobile,
     notes: typeof notes === "string" ? notes.trim() : null,
