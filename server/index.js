@@ -505,8 +505,8 @@ app.get("/api/settings/public", handle(async (req, res) => {
 app.post("/api/survey", handle(async (req, res) => {
   const { ratings = {}, notes, name, mobile } = req.body || {};
   const cleanMobile = String(mobile || "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0)).replace(/\D/g, "");
-  if (!/^01\d{12}$/.test(cleanMobile)) {
-    return res.status(400).json({ error: "رقم الموبايل يجب أن يبدأ بـ 01 ويتكون من 14 رقم بالضبط" });
+  if (!/^01\d{9}$/.test(cleanMobile)) {
+    return res.status(400).json({ error: "رقم الموبايل يجب أن يبدأ بـ 01 ويتكون من 11 رقم بالضبط" });
   }
   const questions = await getActiveQuestions();
   const validKeys = new Set(questions.map(q => q.key));
